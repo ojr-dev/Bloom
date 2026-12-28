@@ -63,14 +63,20 @@ jest.mock('expo-audio', () => {
     isRecording: false,
     durationMillis: 0,
     uri: null,
-    prepareToRecordAsync: jest.fn(async () => {}),
+    prepared: false,
+    // Like the real recorder: preparing twice without stopping is an error.
+    prepareToRecordAsync: jest.fn(async () => {
+      if (recorder.prepared) throw new Error('AudioRecorder has already been prepared.');
+      recorder.prepared = true;
+    }),
     record: jest.fn(() => {
       recorder.isRecording = true;
       recorder.durationMillis = 0;
-      listeners.forEach((l) => l());
+      if (!audio.stateLag) listeners.forEach((l) => l());
     }),
     stop: jest.fn(async () => {
       recorder.isRecording = false;
+      recorder.prepared = false;
       recorder.uri = `file:///cache/rec-${++n}.m4a`;
       (globalThis as any).__fs.files.set(recorder.uri, 'AUDIO');
       listeners.forEach((l) => l());
@@ -82,10 +88,19 @@ jest.mock('expo-audio', () => {
     pause: jest.fn(),
     seekTo: jest.fn(async () => {}),
   };
-  const audio = {
+  const audio: any = {
     recorder,
     player,
     micGranted: true,
+    // When true, the recorder's reported state lags behind, like on a real phone.
+    stateLag: false,
+    reset() {
+      recorder.isRecording = false;
+      recorder.prepared = false;
+      recorder.durationMillis = 0;
+      audio.micGranted = true;
+      audio.stateLag = false;
+    },
     setDuration(ms: number) {
       recorder.durationMillis = ms;
       listeners.forEach((l) => l());

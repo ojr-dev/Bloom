@@ -36,7 +36,7 @@ async function recordAndName(name: string) {
 
 beforeEach(() => {
   fs().reset();
-  audio().micGranted = true;
+  audio().reset();
   jest.clearAllMocks();
 });
 
@@ -101,6 +101,20 @@ describe('library', () => {
     await recordOne(200);
     expect(await screen.findByText(/too short/)).toBeTruthy();
     expect(screen.queryByText('Saved. Give it a name')).toBeNull();
+  });
+
+  it('handles a very quick record-then-stop without starting twice', async () => {
+    audio().stateLag = true;
+    await renderLibrary();
+    await fireEvent.press(screen.getByLabelText('Record an affirmation'));
+    await fireEvent.press(await screen.findByLabelText('Stop recording'));
+    expect(await screen.findByText(/too short/)).toBeTruthy();
+    expect(audio().recorder.prepareToRecordAsync).toHaveBeenCalledTimes(1);
+    expect(audio().recorder.stop).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Saved. Give it a name')).toBeNull();
+    // and the next recording still works
+    audio().stateLag = false;
+    await recordAndName('After quick tap');
   });
 
   it('explains when the microphone is not allowed', async () => {
