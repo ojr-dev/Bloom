@@ -3,6 +3,7 @@ import { Outfit_600SemiBold } from '@expo-google-fonts/outfit';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AffirmationsProvider } from '../features/affirmations/AffirmationsProvider';
 import { colors } from '../theme';
 
 export default function RootLayout() {
@@ -12,11 +13,11 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <>
+    <AffirmationsProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ contentStyle: { backgroundColor: colors.paper } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-    </>
+    </AffirmationsProvider>
   );
 }

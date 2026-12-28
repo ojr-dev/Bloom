@@ -1,4 +1,6 @@
+import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
+import { AffirmationsProvider } from '../src/features/affirmations/AffirmationsProvider';
 import TabLayout from '../src/app/(tabs)/_layout';
 import AlarmsScreen from '../src/app/(tabs)/alarms';
 import GardenScreen from '../src/app/(tabs)/garden';
@@ -7,7 +9,16 @@ import LibraryScreen from '../src/app/(tabs)/library';
 import Index from '../src/app/index';
 
 // Feature 0: the app opens on the Garden tab and all four tabs exist.
+function RootLayout() {
+  return (
+    <AffirmationsProvider>
+      <Slot />
+    </AffirmationsProvider>
+  );
+}
+
 const routes = {
+  _layout: RootLayout,
   index: Index,
   '(tabs)/_layout': TabLayout,
   '(tabs)/alarms': AlarmsScreen,

@@ -27,7 +27,14 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Bloom to use your microphone so you can record affirmations in your own voice.",
+          "recordAudioAndroid": true
+        }
+      ]
     ],
     "scheme": "bloom",
     "experiments": {

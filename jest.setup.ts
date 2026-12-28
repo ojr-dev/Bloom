@@ -1,0 +1,113 @@
+/* In-memory stand-ins for the phone's microphone, speaker and storage, so tests run anywhere. */
+
+jest.mock('expo-file-system', () => {
+  const files = new Map<string, string>();
+  const dirs = new Set<string>();
+  const join = (parts: any[]) =>
+    parts
+      .map((p) => (typeof p === 'string' ? p : p.uri))
+      .reduce((a: string, b: string) => a.replace(/\/+$/, '') + '/' + b.replace(/^\/+/, ''));
+  class Directory {
+    uri: string;
+    constructor(...parts: any[]) {
+      this.uri = join(parts);
+    }
+    get exists() {
+      return dirs.has(this.uri);
+    }
+    create() {
+      dirs.add(this.uri);
+    }
+  }
+  class File {
+    uri: string;
+    constructor(...parts: any[]) {
+      this.uri = join(parts);
+    }
+    get name() {
+      return this.uri.split('/').pop() as string;
+    }
+    get exists() {
+      return files.has(this.uri);
+    }
+    create() {
+      files.set(this.uri, '');
+    }
+    async write(t: string) {
+      files.set(this.uri, t);
+    }
+    async text() {
+      return files.get(this.uri) ?? '';
+    }
+    async move(dest: any) {
+      const to = dest instanceof File ? dest.uri : join([dest, this.name]);
+      if (!files.has(this.uri)) throw new Error('missing source ' + this.uri);
+      files.set(to, files.get(this.uri) as string);
+      files.delete(this.uri);
+      this.uri = to;
+    }
+    delete() {
+      files.delete(this.uri);
+    }
+  }
+  const Paths = { document: new Directory('file:///doc'), cache: new Directory('file:///cache') };
+  (globalThis as any).__fs = { files, dirs, reset: () => (files.clear(), dirs.clear()) };
+  return { File, Directory, Paths };
+});
+
+jest.mock('expo-audio', () => {
+  const React = require('react');
+  const listeners = new Set<() => void>();
+  let n = 0;
+  const recorder: any = {
+    isRecording: false,
+    durationMillis: 0,
+    uri: null,
+    prepareToRecordAsync: jest.fn(async () => {}),
+    record: jest.fn(() => {
+      recorder.isRecording = true;
+      recorder.durationMillis = 0;
+      listeners.forEach((l) => l());
+    }),
+    stop: jest.fn(async () => {
+      recorder.isRecording = false;
+      recorder.uri = `file:///cache/rec-${++n}.m4a`;
+      (globalThis as any).__fs.files.set(recorder.uri, 'AUDIO');
+      listeners.forEach((l) => l());
+    }),
+  };
+  const player = {
+    replace: jest.fn(),
+    play: jest.fn(),
+    pause: jest.fn(),
+    seekTo: jest.fn(async () => {}),
+  };
+  const audio = {
+    recorder,
+    player,
+    micGranted: true,
+    setDuration(ms: number) {
+      recorder.durationMillis = ms;
+      listeners.forEach((l) => l());
+    },
+  };
+  (globalThis as any).__audio = audio;
+  return {
+    RecordingPresets: { HIGH_QUALITY: {} },
+    requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: audio.micGranted })),
+    setAudioModeAsync: jest.fn(async () => {}),
+    useAudioRecorder: () => recorder,
+    useAudioRecorderState: () => {
+      const [, force] = React.useReducer((x: number) => x + 1, 0);
+      React.useEffect(() => {
+        listeners.add(force);
+        return () => {
+          listeners.delete(force);
+        };
+      }, []);
+      return { isRecording: recorder.isRecording, durationMillis: recorder.durationMillis, canRecord: true };
+    },
+    useAudioPlayer: () => player,
+    useAudioPlayerStatus: () => ({ didJustFinish: false, playing: false }),
+  };
+});
