@@ -11,8 +11,8 @@ Then we move to the next feature.
 | # | Feature | Status | Needs a custom build? |
 | --- | --- | --- | --- |
 | 0 | Project setup: tabs, theme, fonts, tests, GitHub check | Done | No |
-| 1 | Record affirmations: record, play, rename, delete, saved on the phone | Testing on phone | No |
-| 2 | Playlists: group and reorder affirmations | | No |
+| 1 | Record affirmations: record, play, rename, delete, saved on the phone | Done | No |
+| 2 | Playlists: group and reorder affirmations | Testing on phone | No |
 | 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | | No |
 | 4 | Wake-up alarms that play your playlist | | Yes |
 | 5 | Gratitude journal and mood check-in | | No |
@@ -28,10 +28,21 @@ Then we move to the next feature.
 - [x] All four tabs open when tapped
 - [x] Headings use the rounded heading font and the background is warm paper
 
-### Feature 1
-- [ ] Tap record, speak, tap stop: the new affirmation appears in the Library
-- [ ] Tap it to play it back
-- [ ] Rename it and delete it
-- [ ] Close the app fully and reopen: recordings are still there
-- [ ] Recordings under 2 seconds show "too short" instead of saving
-- [ ] Features 0 checks still pass
+### Feature 1 (passed on Android, Dec 28)
+- [x] Tap record, speak, tap stop: the new affirmation appears in the Library
+- [x] Tap it to play it back
+- [x] Rename it and delete it
+- [x] Close the app fully and reopen: recordings are still there
+- [x] Recordings under 2 seconds show "too short" instead of saving
+- [x] Features 0 checks still pass
+
+### Feature 2
+- [ ] Library > Playlists: create a playlist and name it
+- [ ] Add affirmations to it
+- [ ] Move items up and down; the order sticks
+- [ ] Remove an item from the playlist: the recording is still in Recordings
+- [ ] Tap an item in the playlist to hear it
+- [ ] Rename the playlist, then delete it
+- [ ] Delete a recording that is in a playlist: it disappears from the playlist too
+- [ ] Close the app fully and reopen: playlists and their order are still there
+- [ ] Features 0 and 1 still pass

@@ -1,0 +1,12 @@
+import { ReactNode } from 'react';
+import { AffirmationsProvider } from './affirmations/AffirmationsProvider';
+import { PlaylistsProvider } from './playlists/PlaylistsProvider';
+
+// Every app-wide store, in one place. Used by the root layout and by tests.
+export function AppProviders({ children }: { children: ReactNode }) {
+  return (
+    <AffirmationsProvider>
+      <PlaylistsProvider>{children}</PlaylistsProvider>
+    </AffirmationsProvider>
+  );
+}

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import LibraryScreen from '../src/app/(tabs)/library';
-import { AffirmationsProvider } from '../src/features/affirmations/AffirmationsProvider';
+import { AppProviders } from '../src/features/AppProviders';
 
 // Feature 1: record, play, rename, delete, and keep recordings after the app restarts.
 const fs = () => (globalThis as any).__fs;
@@ -12,9 +12,9 @@ const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 function renderLibrary() {
   return render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <AffirmationsProvider>
+      <AppProviders>
         <LibraryScreen />
-      </AffirmationsProvider>
+      </AppProviders>
     </SafeAreaProvider>,
   );
 }

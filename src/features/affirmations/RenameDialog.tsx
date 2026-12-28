@@ -6,11 +6,21 @@ type Props = {
   visible: boolean;
   initial: string;
   heading?: string;
+  placeholder?: string;
+  inputLabel?: string;
   onSave: (title: string) => void;
   onCancel: () => void;
 };
 
-export function RenameDialog({ visible, initial, heading = 'Name this affirmation', onSave, onCancel }: Props) {
+export function RenameDialog({
+  visible,
+  initial,
+  heading = 'Name this affirmation',
+  placeholder = 'I am calm and capable',
+  inputLabel = 'Affirmation name',
+  onSave,
+  onCancel,
+}: Props) {
   const [text, setText] = useState(initial);
   useEffect(() => {
     if (visible) setText(initial);
@@ -29,10 +39,10 @@ export function RenameDialog({ visible, initial, heading = 'Name this affirmatio
             autoFocus
             selectTextOnFocus
             maxLength={80}
-            placeholder="I am calm and capable"
+            placeholder={placeholder}
             placeholderTextColor={colors.muted}
             style={styles.input}
-            accessibilityLabel="Affirmation name"
+            accessibilityLabel={inputLabel}
             returnKeyType="done"
             onSubmitEditing={() => canSave && onSave(text)}
           />

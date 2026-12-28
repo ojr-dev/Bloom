@@ -1,29 +1,22 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { readJson, writeJson } from '../../lib/jsonFile';
 import type { Affirmation } from './types';
 
 // Everything lives on the phone: audio in /recordings, the list in affirmations.json.
 const recordingsDir = () => new Directory(Paths.document, 'recordings');
-const indexFile = () => new File(Paths.document, 'affirmations.json');
+const INDEX = 'affirmations.json';
 
 export function audioUri(item: Pick<Affirmation, 'fileName'>): string {
   return new File(recordingsDir(), item.fileName).uri;
 }
 
 export async function loadAffirmations(): Promise<Affirmation[]> {
-  const f = indexFile();
-  if (!f.exists) return [];
-  try {
-    const data = JSON.parse(await f.text());
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+  const data = await readJson<unknown>(INDEX, []);
+  return Array.isArray(data) ? (data as Affirmation[]) : [];
 }
 
 export async function saveAffirmations(list: Affirmation[]): Promise<void> {
-  const f = indexFile();
-  if (!f.exists) f.create();
-  await f.write(JSON.stringify(list));
+  await writeJson(INDEX, list);
 }
 
 /** Moves a finished recording out of the cache (which the system may clear) into app storage. */

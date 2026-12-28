@@ -3,8 +3,8 @@ import { Outfit_600SemiBold } from '@expo-google-fonts/outfit';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AffirmationsProvider } from '../features/affirmations/AffirmationsProvider';
-import { colors } from '../theme';
+import { AppProviders } from '../features/AppProviders';
+import { colors, fonts } from '../theme';
 
 export default function RootLayout() {
   const [loaded] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_700Bold, Outfit_600SemiBold });
@@ -13,11 +13,20 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <AffirmationsProvider>
+    <AppProviders>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.paper } }}>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.paper },
+          headerStyle: { backgroundColor: colors.paper },
+          headerTintColor: colors.ink,
+          headerTitleStyle: { fontFamily: fonts.bodyBold },
+          headerShadowVisible: false,
+        }}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="playlist/[id]" options={{ title: 'Playlist' }} />
       </Stack>
-    </AffirmationsProvider>
+    </AppProviders>
   );
 }
