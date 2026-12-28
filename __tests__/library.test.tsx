@@ -103,6 +103,14 @@ describe('library', () => {
     expect(screen.queryByText('Saved. Give it a name')).toBeNull();
   });
 
+  it('needs at least 2 seconds to save', async () => {
+    await renderLibrary();
+    await recordOne(1900);
+    expect(await screen.findByText(/at least 2 seconds/)).toBeTruthy();
+    await recordOne(2000);
+    expect(await screen.findByText('Saved. Give it a name')).toBeTruthy();
+  });
+
   it('handles a very quick record-then-stop without starting twice', async () => {
     audio().stateLag = true;
     await renderLibrary();

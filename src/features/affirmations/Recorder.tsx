@@ -13,7 +13,7 @@ import { useAffirmations } from './AffirmationsProvider';
 import { formatDuration } from './format';
 import type { Affirmation } from './types';
 
-export const MIN_RECORDING_MS = 700;
+export const MIN_RECORDING_MS = 2000;
 
 // The recorder only reports its state every ~500 ms, so the button keeps its own phase
 // and timer. Otherwise a quick second tap would try to start a recording that is
@@ -77,7 +77,7 @@ export function Recorder({ onStart, onSaved }: Props) {
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const uri = recorder.uri;
       if (!uri || duration < MIN_RECORDING_MS) {
-        setMessage('That was too short. Hold on a little longer next time.');
+        setMessage('That was too short. Recordings need at least 2 seconds.');
         return;
       }
       const item = await add(uri, duration);

@@ -33,5 +33,5 @@ Then we move to the next feature.
 - [ ] Tap it to play it back
 - [ ] Rename it and delete it
 - [ ] Close the app fully and reopen: recordings are still there
-- [ ] A very short tap on record and stop shows "too short" instead of saving
+- [ ] Recordings under 2 seconds show "too short" instead of saving
 - [ ] Features 0 checks still pass
