@@ -81,3 +81,10 @@ If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or give
 Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
 
 <!-- END EXPO AGENT CLI MANAGED BLOCK -->
+
+## Project rules (Bloom)
+
+- Build one feature at a time, in the order in `docs/ROADMAP.md`.
+- Every feature adds tests in `__tests__/`. Before calling a feature done, run `npm run check` (type check plus all tests); earlier tests must keep passing.
+- Colors, fonts and spacing come from `src/theme`. Don't hard-code new ones in screens.
+- Keep everything on the device until a feature truly needs a server.

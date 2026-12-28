@@ -1,0 +1,35 @@
+# Roadmap
+
+We build one feature at a time. A feature is done only when:
+
+1. Its own tests pass.
+2. Every earlier test still passes (`npm run check`, and the GitHub check is green).
+3. It works on a real phone, going through its checklist below.
+
+Then we move to the next feature.
+
+| # | Feature | Status | Needs a custom build? |
+| --- | --- | --- | --- |
+| 0 | Project setup: tabs, theme, fonts, tests, GitHub check | Done | No |
+| 1 | Record affirmations: record, play, rename, delete, saved on the phone | Next | No |
+| 2 | Playlists: group and reorder affirmations | | No |
+| 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | | No |
+| 4 | Wake-up alarms that play your playlist | | Yes |
+| 5 | Gratitude journal and mood check-in | | No |
+| 6 | Garden: plant, points, growth stages, shop | | No |
+| 7 | Home screen widget | | Yes |
+| 8 | Onboarding and polish | | No |
+| Later | Voice cloning, daily horoscope affirmation, healthy places nearby | | |
+
+## Phone checklists
+
+### Feature 0
+- [ ] App opens on the Garden tab
+- [ ] All four tabs open when tapped
+- [ ] Headings use the rounded heading font and the background is warm paper
+
+### Feature 1
+- [ ] Tap record, speak, tap stop: the new affirmation appears in the Library
+- [ ] Tap it to play it back
+- [ ] Rename it and delete it
+- [ ] Close the app fully and reopen: recordings are still there
