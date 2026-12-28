@@ -8,6 +8,7 @@ import { useAffirmations } from '../features/affirmations/AffirmationsProvider';
 import { formatDuration } from '../features/affirmations/format';
 import { audioUri } from '../features/affirmations/storage';
 import { usePlaylists } from '../features/playlists/PlaylistsProvider';
+import { isExpoGo } from '../lib/runtime';
 import { DURATIONS_MIN, GapSec, GAPS_SEC } from '../features/session/buildSources';
 import { useSession } from '../features/session/SessionProvider';
 import { colors, fonts, radius, space } from '../theme';
@@ -64,7 +65,11 @@ export default function SessionScreen() {
             <Button label="Stop" icon="stop" onPress={session.stop} />
           </View>
         </View>
-        <Text style={styles.note}>You can lock your phone. Your affirmations keep playing.</Text>
+        <Text style={styles.note}>
+          {isExpoGo()
+            ? 'Keep the screen on while testing in Expo Go. Screen-off playback works in the Bloom app build.'
+            : 'You can lock your phone. Your affirmations keep playing.'}
+        </Text>
       </ScrollView>
     );
   }

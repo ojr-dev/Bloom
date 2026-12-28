@@ -167,6 +167,23 @@ describe('loop session', () => {
     expect(await screen.findByRole('button', { name: 'Start loop session' })).toBeDisabled();
   });
 
+  it('in Expo Go, skips lock screen controls and says to keep the screen on', async () => {
+    const runtime = require('../src/lib/runtime');
+    runtime.isExpoGo.mockReturnValue(true);
+    try {
+      await startFromPlaylist('5 min', 'None');
+      const pl = lastPlaylist();
+      expect(pl.setActiveForLockScreen).not.toHaveBeenCalled();
+      expect(pl.play).toHaveBeenCalled();
+      expect(screen.getByText(/Keep the screen on while testing in Expo Go/)).toBeTruthy();
+      await fireEvent.press(screen.getByText('Stop'));
+      expect(pl.clearLockScreenControls).not.toHaveBeenCalled();
+      expect(pl.destroy).toHaveBeenCalled();
+    } finally {
+      runtime.isExpoGo.mockReturnValue(false);
+    }
+  });
+
   it('recording a new affirmation ends a running session', async () => {
     const r = await startFromPlaylist('5 min', 'None');
     const pl = lastPlaylist();

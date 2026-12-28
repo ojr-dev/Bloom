@@ -153,3 +153,5 @@ jest.mock('expo-audio', () => {
     useAudioPlayerStatus: () => ({ didJustFinish: false, playing: false }),
   };
 });
+
+jest.mock('./src/lib/runtime', () => ({ isExpoGo: jest.fn(() => false) }));

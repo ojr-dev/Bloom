@@ -1,6 +1,7 @@
 import { AudioPlaylist, createAudioPlaylist, setAudioModeAsync } from 'expo-audio';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readJson, writeJson } from '../../lib/jsonFile';
+import { isExpoGo } from '../../lib/runtime';
 import { buildSources, GapSec, Track } from './buildSources';
 
 export const FADE_MS = 10_000;
@@ -51,7 +52,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (p) {
       try {
         p.pause();
-        p.clearLockScreenControls();
+        if (!isExpoGo()) p.clearLockScreenControls();
         p.destroy();
       } catch {}
       setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: false }).catch(() => {});
@@ -101,7 +102,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const p = createAudioPlaylist({ sources: built.sources, loop: 'all' });
       p.volume = 1;
       // Android needs the lock screen controls on before play() to keep going with the screen off.
-      p.setActiveForLockScreen(true, { title: playlistName, artist: 'Bloom loop session' });
+      // Expo Go has no background audio service, so this only runs in the real app build.
+      if (!isExpoGo()) p.setActiveForLockScreen(true, { title: playlistName, artist: 'Bloom loop session' });
       p.play();
       player.current = p;
 

@@ -14,7 +14,16 @@ Built with free tools: Expo, React Native and TypeScript, tested with Jest, and 
    ```
 3. Scan the QR code with your phone (Camera app on iPhone, Expo Go on Android).
 
-Features 4 (alarms) and 7 (widget) need a custom build of the app instead of Expo Go. The roadmap says when.
+### The Bloom development build (needed for screen-off playback, alarms and the widget)
+
+Expo Go is missing some native pieces Bloom uses. A development build is your own Expo Go with them included. Build it once (free, in Expo's cloud), install it, then keep using `npx expo start` as usual:
+
+```
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile development
+```
+
+Open the link it prints on your phone to download and install the app. Rebuild only when the roadmap says a feature adds new native code.
 
 ## Check that everything works
 
