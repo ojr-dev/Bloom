@@ -45,20 +45,23 @@ export function SelectionBar({ count, total, noun, onSelectAll, onCancel, onDele
   }
   return (
     <View style={styles.bar}>
-      <Text style={styles.count} accessibilityLiveRegion="polite">
-        {count} selected
-      </Text>
-      <View style={styles.actions}>
-        <Button label={all ? 'Clear' : 'Select all'} onPress={onSelectAll} />
+      <View style={styles.top}>
+        <Text style={styles.count} accessibilityLiveRegion="polite">
+          {count} selected
+        </Text>
+        <View style={styles.fixed}>
+          <Button label={all ? 'Clear' : 'Select all'} onPress={onSelectAll} />
+        </View>
         <Button label="Cancel" onPress={onCancel} />
-        <Button
-          label={count ? `Delete ${count}` : 'Delete'}
-          icon="trash-outline"
-          kind="primary"
-          disabled={!count}
-          onPress={confirm}
-        />
       </View>
+      {/* Delete gets its own full-width row so it never moves as the count changes. */}
+      <Button
+        label={count ? `Delete ${count}` : 'Delete'}
+        icon="trash-outline"
+        kind="primary"
+        disabled={!count}
+        onPress={confirm}
+      />
     </View>
   );
 }
@@ -103,8 +106,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.sm + 4,
   },
-  count: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  count: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  fixed: { width: 116 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
