@@ -12,11 +12,13 @@ import { RenameDialog } from '../../features/affirmations/RenameDialog';
 import type { Affirmation } from '../../features/affirmations/types';
 import { usePlayback } from '../../features/affirmations/usePlayback';
 import { PlaylistsList } from '../../features/playlists/PlaylistsList';
+import { useSession } from '../../features/session/SessionProvider';
 import { colors, fonts, space } from '../../theme';
 
 export default function LibraryScreen() {
   const { items, loaded, rename, remove, removeMany } = useAffirmations();
   const sel = useSelection();
+  const session = useSession();
   const { playingId, toggle, stop } = usePlayback();
   const [editing, setEditing] = useState<Affirmation | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -71,7 +73,10 @@ export default function LibraryScreen() {
             />
           ) : (
             <Recorder
-              onStart={stop}
+              onStart={() => {
+                stop();
+                session.stop();
+              }}
               onSaved={(item) => {
                 setIsNew(true);
                 setEditing(item);

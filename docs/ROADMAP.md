@@ -12,8 +12,8 @@ Then we move to the next feature.
 | --- | --- | --- | --- |
 | 0 | Project setup: tabs, theme, fonts, tests, GitHub check | Done | No |
 | 1 | Record affirmations: record, play, rename, delete, saved on the phone | Done | No |
-| 2 | Playlists: group and reorder affirmations | Testing on phone | No |
-| 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | | No |
+| 2 | Playlists: group and reorder affirmations, delete several at once | Done | No |
+| 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | Testing on phone | Maybe (screen-off playback) |
 | 4 | Wake-up alarms that play your playlist | | Yes |
 | 5 | Gratitude journal and mood check-in | | No |
 | 6 | Garden: plant, points, growth stages, shop | | No |
@@ -36,15 +36,26 @@ Then we move to the next feature.
 - [x] Recordings under 2 seconds show "too short" instead of saving
 - [x] Features 0 checks still pass
 
-### Feature 2
-- [ ] Library > Playlists: create a playlist and name it
-- [ ] Add affirmations to it
-- [ ] Move items up and down; the order sticks
-- [ ] Remove an item from the playlist: the recording is still in Recordings
-- [ ] Tap an item in the playlist to hear it
-- [ ] Rename the playlist, then delete it
-- [ ] Delete a recording that is in a playlist: it disappears from the playlist too
-- [ ] Close the app fully and reopen: playlists and their order are still there
-- [ ] Recordings > Select: pick several, delete them together (they also leave any playlists)
-- [ ] Playlists > Select: pick several, delete them together (recordings stay)
-- [ ] Features 0 and 1 still pass
+### Feature 2 (passed on Android, Dec 28)
+- [x] Library > Playlists: create a playlist and name it
+- [x] Add affirmations to it
+- [x] Move items up and down; the order sticks
+- [x] Remove an item from the playlist: the recording is still in Recordings
+- [x] Tap an item in the playlist to hear it
+- [x] Rename the playlist, then delete it
+- [x] Delete a recording that is in a playlist: it disappears from the playlist too
+- [x] Close the app fully and reopen: playlists and their order are still there
+- [x] Recordings > Select: pick several, delete them together (they also leave any playlists)
+- [x] Playlists > Select: pick several, delete them together (recordings stay)
+- [x] Features 0 and 1 still pass
+
+### Feature 3
+- [ ] Open a playlist, tap Start loop session, pick a length and a pause, tap Start
+- [ ] Affirmations play in order, with the chosen pause between them, and start over at the end
+- [ ] The screen shows what is playing and the time left
+- [ ] Pause and resume: the time left stops while paused
+- [ ] Lock the screen: playback keeps going (watch for the media notification)
+- [ ] Leave the session screen: the "now playing" bar takes you back
+- [ ] At the end it fades out and says the session is complete
+- [ ] Stop ends it early
+- [ ] Features 0 to 2 still pass

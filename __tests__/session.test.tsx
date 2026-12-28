@@ -1,0 +1,177 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router, Stack } from 'expo-router';
+import { renderRouter } from 'expo-router/testing-library';
+import TabLayout from '../src/app/(tabs)/_layout';
+import GardenScreen from '../src/app/(tabs)/garden';
+import LibraryScreen from '../src/app/(tabs)/library';
+import PlaylistScreen from '../src/app/playlist/[id]';
+import SessionScreen from '../src/app/session';
+import { AppProviders } from '../src/features/AppProviders';
+import { buildSources } from '../src/features/session/buildSources';
+
+// Feature 3: loop a playlist for a set time, with pauses, fade-out, and screen-off playback.
+const fs = () => (globalThis as any).__fs;
+const audio = () => (globalThis as any).__audio;
+const lastPlaylist = () => audio().playlists[audio().playlists.length - 1];
+
+const seed = [
+  { id: 'a1', title: 'I am calm', fileName: 'a1.m4a', durationMs: 3000, createdAt: 2 },
+  { id: 'a2', title: 'I am capable', fileName: 'a2.m4a', durationMs: 4000, createdAt: 1 },
+];
+
+function RootLayout() {
+  return (
+    <AppProviders>
+      <Stack />
+    </AppProviders>
+  );
+}
+const routes = {
+  _layout: RootLayout,
+  '(tabs)/_layout': TabLayout,
+  '(tabs)/library': LibraryScreen,
+  '(tabs)/garden': GardenScreen,
+  'playlist/[id]': PlaylistScreen,
+  session: SessionScreen,
+};
+
+async function tick(ms: number) {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
+async function startFromPlaylist(minutes: string, gap: string) {
+  const r = await renderRouter(routes, { initialUrl: '/playlist/p1' });
+  await fireEvent.press(await screen.findByText('Start loop session'));
+  await fireEvent.press(await screen.findByRole('radio', { name: `Length: ${minutes}` }));
+  await fireEvent.press(screen.getByRole('radio', { name: `Pause between: ${gap}` }));
+  await fireEvent.press(screen.getByText('Start session'));
+  await screen.findByText('Pause');
+  return r;
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  fs().reset();
+  audio().reset();
+  jest.clearAllMocks();
+  fs().files.set('file:///doc/affirmations.json', JSON.stringify(seed));
+  fs().files.set(
+    'file:///doc/playlists.json',
+    JSON.stringify([
+      { id: 'p1', name: 'Morning', itemIds: ['a1', 'a2'], createdAt: 1 },
+      { id: 'p2', name: 'Empty', itemIds: [], createdAt: 2 },
+    ]),
+  );
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('buildSources', () => {
+  const tracks = [
+    { id: 'a', title: 'A', uri: 'file:///a' },
+    { id: 'b', title: 'B', uri: 'file:///b' },
+  ];
+  it('puts a pause after each affirmation', () => {
+    const { sources, owners } = buildSources(tracks, 2);
+    expect(sources).toHaveLength(4);
+    expect(sources[0]).toEqual({ uri: 'file:///a' });
+    expect(sources[2]).toEqual({ uri: 'file:///b' });
+    expect(owners).toEqual([0, 0, 1, 1]);
+  });
+  it('has no pauses when none is chosen', () => {
+    const { sources } = buildSources(tracks, 0);
+    expect(sources).toEqual([{ uri: 'file:///a' }, { uri: 'file:///b' }]);
+  });
+});
+
+describe('loop session', () => {
+  it('starts the native looping playlist with screen-off playback turned on', async () => {
+    await startFromPlaylist('5 min', '2 sec');
+    const pl = lastPlaylist();
+    expect(pl.loop).toBe('all');
+    expect(pl.sources).toHaveLength(4);
+    expect(pl.sources[0]).toEqual({ uri: 'file:///doc/recordings/a1.m4a' });
+    expect(pl.sources[2]).toEqual({ uri: 'file:///doc/recordings/a2.m4a' });
+    // lock screen controls must be on before play, or Android stops audio after ~3 minutes
+    expect(pl.calls.slice(0, 2)).toEqual(['lockscreen', 'play']);
+    const { setAudioModeAsync } = require('expo-audio');
+    expect(setAudioModeAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ shouldPlayInBackground: true, interruptionMode: 'doNotMix' }),
+    );
+    expect(screen.getByLabelText('5:00 left')).toBeTruthy();
+    expect(screen.getByText('Now: I am calm')).toBeTruthy();
+  });
+
+  it('counts down, shows the current affirmation, fades out and finishes', async () => {
+    await startFromPlaylist('5 min', '2 sec');
+    const pl = lastPlaylist();
+    await tick(60_000);
+    expect(screen.getByLabelText('4:00 left')).toBeTruthy();
+    pl.currentIndex = 2; // second affirmation
+    await tick(500);
+    expect(screen.getByText('Now: I am capable')).toBeTruthy();
+    pl.currentIndex = 3; // the pause after it still shows that affirmation
+    await tick(500);
+    expect(screen.getByText('Now: I am capable')).toBeTruthy();
+
+    await tick(4 * 60_000 - 1000 - 5000); // 5 seconds left
+    expect(pl.volume).toBeGreaterThan(0.3);
+    expect(pl.volume).toBeLessThan(0.7);
+    await tick(6000);
+    expect(await screen.findByText('Session complete')).toBeTruthy();
+    expect(pl.calls).toEqual(expect.arrayContaining(['pause', 'clearLockscreen', 'destroy']));
+  });
+
+  it('pausing freezes the time left', async () => {
+    await startFromPlaylist('10 min', 'None');
+    const pl = lastPlaylist();
+    expect(pl.sources).toHaveLength(2);
+    await tick(60_000);
+    await fireEvent.press(screen.getByText('Pause'));
+    expect(pl.pause).toHaveBeenCalled();
+    await tick(5 * 60_000);
+    expect(screen.getByLabelText('9:00 left')).toBeTruthy();
+    expect(screen.getByText('Paused')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Resume'));
+    await tick(60_000);
+    expect(screen.getByLabelText('8:00 left')).toBeTruthy();
+  });
+
+  it('stop ends the session early', async () => {
+    await startFromPlaylist('15 min', '5 sec');
+    const pl = lastPlaylist();
+    await fireEvent.press(screen.getByText('Stop'));
+    expect(pl.destroy).toHaveBeenCalled();
+    expect(await screen.findByText('Start session')).toBeTruthy();
+  });
+
+  it('shows a now-playing bar on the tabs that leads back to the session', async () => {
+    const r = await startFromPlaylist('5 min', 'None');
+    await act(async () => router.navigate('/garden'));
+    const bar = await screen.findByLabelText(/Playing: Morning, 5:00 left/);
+    await fireEvent.press(bar);
+    await waitFor(() => expect(r.getPathname()).toBe('/session'));
+    expect(await screen.findByText('Pause')).toBeTruthy();
+  });
+
+  it('remembers the last length and pause', async () => {
+    await startFromPlaylist('30 min', '5 sec');
+    expect(JSON.parse(fs().files.get('file:///doc/session-settings.json'))).toEqual({ minutes: 30, gap: 5 });
+  });
+
+  it('cannot start an empty playlist', async () => {
+    await renderRouter(routes, { initialUrl: '/playlist/p2' });
+    expect(await screen.findByRole('button', { name: 'Start loop session' })).toBeDisabled();
+  });
+
+  it('recording a new affirmation ends a running session', async () => {
+    const r = await startFromPlaylist('5 min', 'None');
+    const pl = lastPlaylist();
+    await act(async () => router.navigate('/library'));
+    await fireEvent.press(await screen.findByLabelText('Record an affirmation'));
+    await waitFor(() => expect(pl.destroy).toHaveBeenCalled());
+  });
+});

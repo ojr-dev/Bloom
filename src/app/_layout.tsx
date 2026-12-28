@@ -26,6 +26,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="playlist/[id]" options={{ title: 'Playlist' }} />
+        <Stack.Screen name="session" options={{ title: 'Loop session' }} />
       </Stack>
     </AppProviders>
   );

@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NowPlayingBar } from '../features/session/NowPlayingBar';
 import { colors, fonts, radius, space } from '../theme';
 
 type Props = {
@@ -14,6 +15,7 @@ export function Screen({ title, subtitle, children }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.body}>
+        <NowPlayingBar />
         <Text style={styles.title} accessibilityRole="header">
           {title}
         </Text>

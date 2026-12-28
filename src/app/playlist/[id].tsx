@@ -61,8 +61,19 @@ export default function PlaylistScreen() {
         </Text>
       </View>
 
+      <Button
+        label="Start loop session"
+        icon="repeat"
+        kind="primary"
+        disabled={entries.length === 0}
+        onPress={() => {
+          stop();
+          router.push({ pathname: '/session', params: { playlistId: playlist.id } });
+        }}
+      />
+
       <View style={styles.actions}>
-        <Button label="Add affirmations" icon="add" kind="primary" onPress={() => setAdding(true)} />
+        <Button label="Add affirmations" icon="add" onPress={() => setAdding(true)} />
         <Button label="Rename" icon="create-outline" onPress={() => setRenaming(true)} />
         <Button label="Delete" icon="trash-outline" kind="danger" onPress={confirmDelete} />
       </View>

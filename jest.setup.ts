@@ -100,15 +100,42 @@ jest.mock('expo-audio', () => {
       recorder.durationMillis = 0;
       audio.micGranted = true;
       audio.stateLag = false;
+      audio.playlists = [];
     },
     setDuration(ms: number) {
       recorder.durationMillis = ms;
       listeners.forEach((l) => l());
     },
   };
+  // Native playlist used by loop sessions.
+  audio.playlists = [] as any[];
+  const createAudioPlaylist = jest.fn((opts: any) => {
+    const pl: any = {
+      sources: opts.sources,
+      loop: opts.loop,
+      volume: 1,
+      currentIndex: 0,
+      playing: false,
+      calls: [] as string[],
+      play: jest.fn(() => {
+        pl.playing = true;
+        pl.calls.push('play');
+      }),
+      pause: jest.fn(() => {
+        pl.playing = false;
+        pl.calls.push('pause');
+      }),
+      setActiveForLockScreen: jest.fn(() => pl.calls.push('lockscreen')),
+      clearLockScreenControls: jest.fn(() => pl.calls.push('clearLockscreen')),
+      destroy: jest.fn(() => pl.calls.push('destroy')),
+    };
+    audio.playlists.push(pl);
+    return pl;
+  });
   (globalThis as any).__audio = audio;
   return {
     RecordingPresets: { HIGH_QUALITY: {} },
+    createAudioPlaylist,
     requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: audio.micGranted })),
     setAudioModeAsync: jest.fn(async () => {}),
     useAudioRecorder: () => recorder,
