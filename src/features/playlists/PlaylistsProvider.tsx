@@ -18,6 +18,7 @@ type Ctx = {
   create: (name: string) => Promise<Playlist>;
   rename: (id: string, name: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  removeMany: (ids: string[]) => Promise<void>;
   addItems: (id: string, itemIds: string[]) => Promise<void>;
   removeItem: (id: string, itemId: string) => Promise<void>;
   move: (id: string, index: number, dir: -1 | 1) => Promise<void>;
@@ -83,6 +84,10 @@ export function PlaylistsProvider({ children }: { children: ReactNode }) {
   );
 
   const remove = useCallback(async (id: string) => commit(ref.current.filter((p) => p.id !== id)), [commit]);
+  const removeMany = useCallback(
+    async (ids: string[]) => commit(ref.current.filter((p) => !ids.includes(p.id))),
+    [commit],
+  );
 
   const addItems = useCallback(
     async (id: string, itemIds: string[]) =>
@@ -108,8 +113,8 @@ export function PlaylistsProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ playlists, loaded, create, rename, remove, addItems, removeItem, move }),
-    [playlists, loaded, create, rename, remove, addItems, removeItem, move],
+    () => ({ playlists, loaded, create, rename, remove, removeMany, addItems, removeItem, move }),
+    [playlists, loaded, create, rename, remove, removeMany, addItems, removeItem, move],
   );
   return <PlaylistsContext.Provider value={value}>{children}</PlaylistsContext.Provider>;
 }

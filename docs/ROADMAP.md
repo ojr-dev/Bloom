@@ -45,4 +45,6 @@ Then we move to the next feature.
 - [ ] Rename the playlist, then delete it
 - [ ] Delete a recording that is in a playlist: it disappears from the playlist too
 - [ ] Close the app fully and reopen: playlists and their order are still there
+- [ ] Recordings > Select: pick several, delete them together (they also leave any playlists)
+- [ ] Playlists > Select: pick several, delete them together (recordings stay)
 - [ ] Features 0 and 1 still pass

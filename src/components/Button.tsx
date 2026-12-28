@@ -17,6 +17,7 @@ export function Button({ label, onPress, icon, kind = 'plain', disabled }: Props
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.btn,

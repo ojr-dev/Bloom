@@ -8,6 +8,7 @@ type Ctx = {
   add: (tempUri: string, durationMs: number) => Promise<Affirmation>;
   rename: (id: string, title: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  removeMany: (ids: string[]) => Promise<void>;
 };
 
 const AffirmationsContext = createContext<Ctx | null>(null);
@@ -68,7 +69,19 @@ export function AffirmationsProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
-  const value = useMemo(() => ({ items, loaded, add, rename, remove }), [items, loaded, add, rename, remove]);
+  const removeMany = useCallback(
+    async (ids: string[]) => {
+      const gone = new Set(ids);
+      ref.current.filter((a) => gone.has(a.id)).forEach((a) => deleteRecording(a.fileName));
+      await commit(ref.current.filter((a) => !gone.has(a.id)));
+    },
+    [commit],
+  );
+
+  const value = useMemo(
+    () => ({ items, loaded, add, rename, remove, removeMany }),
+    [items, loaded, add, rename, remove, removeMany],
+  );
   return <AffirmationsContext.Provider value={value}>{children}</AffirmationsContext.Provider>;
 }
 
