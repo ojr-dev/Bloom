@@ -167,6 +167,22 @@ describe('alarms', () => {
     expect(savedAlarms()[0].enabled).toBe(false);
   });
 
+  it('dev buttons move the time by single minutes, or to 2 minutes from now', async () => {
+    await renderRouter(routes, { initialUrl: '/alarm/new' });
+    await fireEvent.press(await screen.findByText('+1 min'));
+    await fireEvent.press(screen.getByText('+1 min'));
+    await fireEvent.press(screen.getByText('−1 min'));
+    expect(screen.getByLabelText('Time 7:01 AM')).toBeTruthy();
+    await fireEvent.press(screen.getByText('−1 min'));
+    await fireEvent.press(screen.getByText('−1 min'));
+    expect(screen.getByLabelText('Time 6:59 AM')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('2 min from now'));
+    const t = new Date(Date.now() + 2 * 60_000);
+    const { time, ampm } = formatTime(t.getHours(), t.getMinutes());
+    expect(screen.getByLabelText(`Time ${time} ${ampm}`)).toBeTruthy();
+  });
+
   it('test button rings once in 10 seconds without saving', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
     await renderRouter(routes, { initialUrl: '/alarm/new' });

@@ -69,6 +69,11 @@ export default function AlarmEditor() {
     set({ hour: Math.floor(total / 60), minute: total % 60 });
   };
 
+  const inTwoMinutes = () => {
+    const t = new Date(Date.now() + 2 * 60_000);
+    set({ hour: t.getHours(), minute: t.getMinutes() });
+  };
+
   const onSave = async () => {
     await save({ ...draft, enabled: true }, existing?.id);
     router.back();
@@ -124,6 +129,16 @@ export default function AlarmEditor() {
           </View>
         )}
         <Text style={styles.until}>{timeUntil(nextOccurrence(draft.hour, draft.minute, draft.days))}</Text>
+        {__DEV__ ? (
+          <View style={styles.dev}>
+            <Text style={styles.devLabel}>Dev only</Text>
+            <View style={styles.stepRow}>
+              <Button label="−1 min" onPress={() => nudge(-1)} />
+              <Button label="+1 min" onPress={() => nudge(1)} />
+              <Button label="2 min from now" icon="flash-outline" onPress={inTwoMinutes} />
+            </View>
+          </View>
+        ) : null}
       </View>
 
       <View style={{ gap: space.sm }}>
@@ -212,6 +227,8 @@ const styles = StyleSheet.create({
   ampm: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.muted },
   hint: { fontFamily: fonts.body, fontSize: 14, color: colors.muted, textAlign: 'center' },
   until: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.accent },
+  dev: { alignItems: 'center', gap: space.xs, marginTop: space.sm },
+  devLabel: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.muted, textTransform: 'uppercase' },
   label: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   stepRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between' },
