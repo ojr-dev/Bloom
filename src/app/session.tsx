@@ -26,13 +26,14 @@ export default function SessionScreen() {
     setGap(session.settings.gap);
   }, [session.settings]);
 
-  const live = session.status === 'playing' || session.status === 'paused';
+  const live = session.status === 'playing' || session.status === 'paused' || session.status === 'finishing';
   const showPlayer = live && (!playlistId || playlistId === session.playlistId);
   const id = playlistId ?? session.playlistId ?? undefined;
   const playlist = playlists.find((p) => p.id === id);
 
   if (showPlayer) {
     const paused = session.status === 'paused';
+    const wrapping = session.status === 'finishing';
     const progress = session.totalMs ? 1 - session.remainingMs / session.totalMs : 0;
     return (
       <ScrollView style={styles.page} contentContainerStyle={styles.body}>
@@ -42,7 +43,7 @@ export default function SessionScreen() {
           <Text style={styles.clock} accessibilityLabel={`${formatDuration(session.remainingMs)} left`}>
             {formatDuration(session.remainingMs)}
           </Text>
-          <Text style={styles.clockSub}>{paused ? 'Paused' : 'left'}</Text>
+          <Text style={styles.clockSub}>{paused ? 'Paused' : wrapping ? 'Finishing this affirmation…' : 'left'}</Text>
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
           </View>
@@ -55,7 +56,7 @@ export default function SessionScreen() {
         </View>
         <View style={styles.controls}>
           <View style={{ flex: 1 }}>
-            {paused ? (
+            {wrapping ? null : paused ? (
               <Button label="Resume" icon="play" kind="primary" onPress={session.resume} />
             ) : (
               <Button label="Pause" icon="pause" kind="primary" onPress={session.pause} />
@@ -65,6 +66,12 @@ export default function SessionScreen() {
             <Button label="Stop" icon="stop" onPress={session.stop} />
           </View>
         </View>
+        {__DEV__ && !wrapping ? (
+          <View style={styles.dev}>
+            <Text style={styles.devLabel}>Dev only</Text>
+            <Button label="Skip to last 15s" icon="play-forward" onPress={session.devSkipToEnd} />
+          </View>
+        ) : null}
         <Text style={styles.note}>
           {isExpoGo()
             ? 'Keep the screen on while testing in Expo Go. Screen-off playback works in the Bloom app build.'
@@ -162,5 +169,7 @@ const styles = StyleSheet.create({
   nowText: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.ink, flexShrink: 1 },
   controls: { flexDirection: 'row', gap: space.sm },
   left: { textAlign: 'left', marginTop: -space.sm },
+  dev: { gap: space.xs, alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space.md },
+  devLabel: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.muted },
   done: { fontFamily: fonts.heading, fontSize: 28, color: colors.ink },
 });

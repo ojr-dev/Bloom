@@ -105,7 +105,7 @@ describe('loop session', () => {
     expect(screen.getByText('Now: I am calm')).toBeTruthy();
   });
 
-  it('counts down, shows the current affirmation, fades out and finishes', async () => {
+  it('counts down and shows the current affirmation', async () => {
     await startFromPlaylist('5 min', '2 sec');
     const pl = lastPlaylist();
     await tick(60_000);
@@ -116,13 +116,82 @@ describe('loop session', () => {
     pl.currentIndex = 3; // the pause after it still shows that affirmation
     await tick(500);
     expect(screen.getByText('Now: I am capable')).toBeTruthy();
+    expect(pl.volume).toBe(1); // no fade-out any more
+  });
 
-    await tick(4 * 60_000 - 1000 - 5000); // 5 seconds left
-    expect(pl.volume).toBeGreaterThan(0.3);
-    expect(pl.volume).toBeLessThan(0.7);
-    await tick(6000);
+  it('when time is up during a pause, it ends right away', async () => {
+    await startFromPlaylist('1 min', '2 sec');
+    const pl = lastPlaylist();
+    pl.currentIndex = 1; // a pause
+    await tick(60_500);
     expect(await screen.findByText('Session complete')).toBeTruthy();
     expect(pl.calls).toEqual(expect.arrayContaining(['pause', 'clearLockscreen', 'destroy']));
+  });
+
+  it('when time is up mid-affirmation, it lets the affirmation finish first', async () => {
+    await startFromPlaylist('1 min', '2 sec');
+    const pl = lastPlaylist();
+    pl.currentIndex = 2; // an affirmation is playing
+    await tick(60_500);
+    expect(screen.getByText('Finishing this affirmation…')).toBeTruthy();
+    expect(screen.queryByText('Pause')).toBeNull();
+    expect(pl.destroy).not.toHaveBeenCalled();
+    await tick(3000); // still saying it
+    expect(pl.destroy).not.toHaveBeenCalled();
+    pl.currentIndex = 3; // done, the player moved on
+    await tick(200);
+    expect(await screen.findByText('Session complete')).toBeTruthy();
+    expect(pl.destroy).toHaveBeenCalled();
+  });
+
+  it('with no pauses, it ends as the next affirmation would start, silencing it', async () => {
+    await startFromPlaylist('1 min', 'None');
+    const pl = lastPlaylist();
+    pl.currentIndex = 0;
+    await tick(60_500);
+    expect(screen.getByText('Finishing this affirmation…')).toBeTruthy();
+    pl.currentIndex = 1;
+    await tick(200);
+    expect(pl.volume).toBe(0);
+    expect(await screen.findByText('Session complete')).toBeTruthy();
+  });
+
+  it('never runs more than 2 minutes over', async () => {
+    await startFromPlaylist('1 min', 'None');
+    const pl = lastPlaylist();
+    await tick(60_500);
+    await tick(119_000);
+    expect(pl.destroy).not.toHaveBeenCalled();
+    await tick(2000);
+    expect(await screen.findByText('Session complete')).toBeTruthy();
+  });
+
+  it('offers 1 and 2 minute sessions', async () => {
+    await renderRouter(routes, { initialUrl: '/playlist/p1' });
+    await fireEvent.press(await screen.findByText('Start loop session'));
+    expect(await screen.findByRole('radio', { name: 'Length: 1 min' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Length: 2 min' })).toBeTruthy();
+  });
+
+  it('dev skip jumps to the last 15 seconds, also while paused', async () => {
+    await startFromPlaylist('30 min', 'None');
+    await fireEvent.press(screen.getByText('Skip to last 15s'));
+    expect(screen.getByLabelText('0:15 left')).toBeTruthy();
+    await tick(5000);
+    expect(screen.getByLabelText('0:10 left')).toBeTruthy();
+    // skipping again with less than 15 seconds left changes nothing
+    await fireEvent.press(screen.getByText('Skip to last 15s'));
+    expect(screen.getByLabelText('0:10 left')).toBeTruthy();
+  });
+
+  it('dev skip works while paused', async () => {
+    await startFromPlaylist('10 min', 'None');
+    await fireEvent.press(screen.getByText('Pause'));
+    await fireEvent.press(screen.getByText('Skip to last 15s'));
+    expect(screen.getByLabelText('0:15 left')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Resume'));
+    await tick(5000);
+    expect(screen.getByLabelText('0:10 left')).toBeTruthy();
   });
 
   it('pausing freezes the time left', async () => {

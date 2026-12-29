@@ -4,12 +4,16 @@ import { readJson, writeJson } from '../../lib/jsonFile';
 import { isExpoGo } from '../../lib/runtime';
 import { buildSources, GapSec, Track } from './buildSources';
 
-export const FADE_MS = 10_000;
+/** When time is up mid-affirmation, it may finish, but never run more than this over. */
+export const MAX_OVERRUN_MS = 120_000;
+/** How far the dev-only skip jumps to. */
+export const DEV_SKIP_LEFT_MS = 15_000;
 const TICK_MS = 500;
+const FINISH_TICK_MS = 100;
 const SETTINGS = 'session-settings.json';
 
 export type SessionSettings = { minutes: number; gap: GapSec };
-export type SessionStatus = 'idle' | 'playing' | 'paused' | 'finished';
+export type SessionStatus = 'idle' | 'playing' | 'paused' | 'finishing' | 'finished';
 
 type State = {
   status: SessionStatus;
@@ -27,6 +31,8 @@ type Ctx = State & {
   resume: () => void;
   stop: () => void;
   dismiss: () => void;
+  /** Development builds only: jump to the last 15 seconds. */
+  devSkipToEnd: () => void;
 };
 
 const idle: State = { status: 'idle', playlistId: null, playlistName: '', totalMs: 0, remainingMs: 0, currentTitle: '' };
@@ -37,6 +43,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SessionSettings>({ minutes: 10, gap: 2 });
   const player = useRef<AudioPlaylist | null>(null);
   const owners = useRef<number[]>([]);
+  const isPause = useRef<boolean[]>([]);
+  const finishing = useRef<{ index: number; since: number } | null>(null);
   const titles = useRef<string[]>([]);
   const endAt = useRef(0);
   const left = useRef(0);
@@ -61,22 +69,42 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState((s) => (finished ? { ...s, status: 'finished', remainingMs: 0 } : idle));
   }, []);
 
-  // One clock for countdown, fade-out and "now playing". It works from the wall clock,
-  // so it catches up correctly when the app comes back from the background.
+  // One clock for the countdown and "now playing". It works from the wall clock, so it
+  // catches up correctly when the app comes back from the background.
+  // When time is up: if a pause is playing, end now. If an affirmation is playing, let it
+  // finish its last word, then end as soon as the player moves on.
   useEffect(() => {
-    if (state.status !== 'playing') return;
-    const t = setInterval(() => {
-      const p = player.current;
-      if (!p || statusRef.current !== 'playing') return;
-      const remaining = endAt.current - Date.now();
-      if (remaining <= 0) {
-        release(true);
-        return;
-      }
-      p.volume = remaining < FADE_MS ? Math.max(0, remaining / FADE_MS) : 1;
-      const owner = owners.current[p.currentIndex] ?? 0;
-      setState((s) => ({ ...s, remainingMs: remaining, currentTitle: titles.current[owner] ?? '' }));
-    }, TICK_MS);
+    if (state.status !== 'playing' && state.status !== 'finishing') return;
+    const t = setInterval(
+      () => {
+        const p = player.current;
+        if (!p) return;
+        const idx = p.currentIndex;
+        if (statusRef.current === 'finishing') {
+          const f = finishing.current!;
+          if (idx !== f.index || Date.now() - f.since > MAX_OVERRUN_MS) {
+            p.volume = 0;
+            release(true);
+          }
+          return;
+        }
+        if (statusRef.current !== 'playing') return;
+        const remaining = endAt.current - Date.now();
+        const owner = owners.current[idx] ?? 0;
+        if (remaining <= 0) {
+          if (isPause.current[idx]) {
+            release(true);
+            return;
+          }
+          finishing.current = { index: idx, since: Date.now() };
+          statusRef.current = 'finishing';
+          setState((s) => ({ ...s, status: 'finishing', remainingMs: 0, currentTitle: titles.current[owner] ?? '' }));
+          return;
+        }
+        setState((s) => ({ ...s, remainingMs: remaining, currentTitle: titles.current[owner] ?? '' }));
+      },
+      state.status === 'finishing' ? FINISH_TICK_MS : TICK_MS,
+    );
     return () => clearInterval(t);
   }, [state.status, release]);
 
@@ -98,6 +126,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       });
       const built = buildSources(tracks, gap);
       owners.current = built.owners;
+      isPause.current = built.isPause;
+      finishing.current = null;
       titles.current = tracks.map((t) => t.title);
       const p = createAudioPlaylist({ sources: built.sources, loop: 'all' });
       p.volume = 1;
@@ -139,14 +169,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const stop = useCallback(() => release(false), [release]);
+
+  const devSkipToEnd = useCallback(() => {
+    if (statusRef.current === 'playing' && endAt.current - Date.now() > DEV_SKIP_LEFT_MS) {
+      endAt.current = Date.now() + DEV_SKIP_LEFT_MS;
+      setState((s) => ({ ...s, remainingMs: DEV_SKIP_LEFT_MS }));
+    } else if (statusRef.current === 'paused' && left.current > DEV_SKIP_LEFT_MS) {
+      left.current = DEV_SKIP_LEFT_MS;
+      setState((s) => ({ ...s, remainingMs: DEV_SKIP_LEFT_MS }));
+    }
+  }, []);
   const dismiss = useCallback(() => {
     statusRef.current = 'idle';
     setState(idle);
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, settings, start, pause, resume, stop, dismiss }),
-    [state, settings, start, pause, resume, stop, dismiss],
+    () => ({ ...state, settings, start, pause, resume, stop, dismiss, devSkipToEnd }),
+    [state, settings, start, pause, resume, stop, dismiss, devSkipToEnd],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

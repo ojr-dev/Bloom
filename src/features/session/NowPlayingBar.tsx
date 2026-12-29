@@ -8,7 +8,7 @@ import { useOptionalSession } from './SessionProvider';
 /** Shown at the top of each tab while a loop session is running. Tap to go back to it. */
 export function NowPlayingBar() {
   const s = useOptionalSession();
-  if (!s || (s.status !== 'playing' && s.status !== 'paused')) return null;
+  if (!s || (s.status !== 'playing' && s.status !== 'paused' && s.status !== 'finishing')) return null;
   const label = `${s.status === 'paused' ? 'Paused' : 'Playing'}: ${s.playlistName}, ${formatDuration(s.remainingMs)} left`;
   return (
     <Pressable

@@ -56,6 +56,7 @@ Then we move to the next feature.
 - [ ] Pause and resume: the time left stops while paused
 - [ ] Lock the screen: playback keeps going (watch for the media notification)
 - [ ] Leave the session screen: the "now playing" bar takes you back
-- [ ] At the end it fades out and says the session is complete
+- [ ] When time is up, the affirmation playing finishes its last word, then "Session complete" shows (never more than 2 minutes over)
+- [ ] 1 and 2 minute lengths are offered; the dev-only "Skip to last 15s" button jumps ahead
 - [ ] Stop ends it early
 - [ ] Features 0 to 2 still pass
