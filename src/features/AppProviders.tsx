@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { AffirmationsProvider } from './affirmations/AffirmationsProvider';
+import { AlarmsProvider } from './alarms/AlarmsProvider';
 import { PlaylistsProvider } from './playlists/PlaylistsProvider';
 import { SessionProvider } from './session/SessionProvider';
 
@@ -8,7 +9,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <AffirmationsProvider>
       <PlaylistsProvider>
-        <SessionProvider>{children}</SessionProvider>
+        <AlarmsProvider>
+          <SessionProvider>{children}</SessionProvider>
+        </AlarmsProvider>
       </PlaylistsProvider>
     </AffirmationsProvider>
   );

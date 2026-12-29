@@ -14,7 +14,7 @@ Then we move to the next feature.
 | 1 | Record affirmations: record, play, rename, delete, saved on the phone | Done | No |
 | 2 | Playlists: group and reorder affirmations, delete several at once | Done | No |
 | 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | Done | Yes (screen-off playback) |
-| 4 | Wake-up alarms that play your playlist | | Yes |
+| 4 | Wake-up alarms that play your playlist | Built, testing on the phone | Yes (own alarm module in `modules/bloom-alarm`) |
 | 5 | Gratitude journal and mood check-in | | No |
 | 6 | Garden: plant, points, growth stages, shop | | No |
 | 7 | Home screen widget | | Yes |
@@ -60,3 +60,18 @@ Then we move to the next feature.
 - [x] 1 and 2 minute lengths are offered; the dev-only "Skip to last 15s" button jumps ahead
 - [x] Stop ends it early
 - [x] Features 0 to 2 still pass
+
+### Feature 4 (needs a new development build)
+- [ ] Alarms tab: if a "Let Bloom wake you up" card shows, follow its buttons until it disappears
+- [ ] New alarm: change the time with the clock, pick days, a playlist and a snooze length, then Save
+- [ ] The list shows the alarm with "Rings in …", and the on/off switch works
+- [ ] Test button: lock the phone; in about 10 seconds the alarm screen shows over the lock screen
+- [ ] Your recordings play in playlist order on the alarm volume, starting quiet and getting louder; the phone vibrates
+- [ ] Snooze: it stops, then rings again after the snooze length
+- [ ] Stop: it stops, and the notification goes away
+- [ ] Set a real alarm 2 to 3 minutes ahead, swipe Bloom away from recent apps, lock the phone: it still rings
+- [ ] A "Once" alarm turns itself off after ringing
+- [ ] A playlist with no recordings plays the phone's normal alarm sound instead
+- [ ] Restart the phone with an alarm set: it still rings
+- [ ] Edit and delete an alarm
+- [ ] Features 0 to 3 still pass

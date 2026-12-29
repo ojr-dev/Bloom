@@ -155,3 +155,56 @@ jest.mock('expo-audio', () => {
 });
 
 jest.mock('./src/lib/runtime', () => ({ isExpoGo: jest.fn(() => false) }));
+
+// Feature 4: a stand-in for Bloom's native alarm module. `__alarm.available = false` acts like Expo Go.
+jest.mock('./modules/bloom-alarm', () => {
+  const state: any = {
+    available: true,
+    synced: [] as any[][],
+    tests: [] as { alarm: any; seconds: number }[],
+    autoDisabled: [] as string[],
+    perms: { notifications: true, exactAlarms: true, fullScreen: true },
+  };
+  state.reset = () => {
+    state.available = true;
+    state.synced = [];
+    state.tests = [];
+    state.autoDisabled = [];
+    state.perms = { notifications: true, exactAlarms: true, fullScreen: true };
+  };
+  (globalThis as any).__alarm = state;
+  const api = {
+    available: true,
+    sync: jest.fn((alarms: any[]) => state.synced.push(alarms)),
+    scheduleTest: jest.fn((alarm: any, seconds: number) => state.tests.push({ alarm, seconds })),
+    isRinging: jest.fn(() => false),
+    stopRinging: jest.fn(),
+    consumeAutoDisabled: jest.fn(() => {
+      const ids = state.autoDisabled;
+      state.autoDisabled = [];
+      return ids;
+    }),
+    getPermissions: jest.fn(() => ({ ...state.perms })),
+    openNotificationSettings: jest.fn(),
+    openExactAlarmSettings: jest.fn(),
+    openFullScreenSettings: jest.fn(),
+  };
+  return {
+    get BloomAlarm() {
+      return state.available ? api : null;
+    },
+  };
+});
+
+jest.mock('@react-native-community/datetimepicker', () => {
+  const picker: any = { next: null as Date | null };
+  (globalThis as any).__picker = picker;
+  return {
+    DateTimePickerAndroid: {
+      open: jest.fn(({ onChange }: any) => {
+        if (picker.next) onChange({ type: 'set' }, picker.next);
+        else onChange({ type: 'dismissed' });
+      }),
+    },
+  };
+});

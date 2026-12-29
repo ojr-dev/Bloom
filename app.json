@@ -40,7 +40,8 @@
           "microphonePermission": "Allow Bloom to use your microphone so you can record affirmations in your own voice.",
           "recordAudioAndroid": true
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "bloom",
     "experiments": {
