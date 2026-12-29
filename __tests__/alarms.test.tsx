@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { Alert, Platform } from 'react-native';
+import { Alert, Platform, TurboModuleRegistry } from 'react-native';
 import TabLayout from '../src/app/(tabs)/_layout';
 import AlarmsScreen from '../src/app/(tabs)/alarms';
 import LibraryScreen from '../src/app/(tabs)/library';
@@ -205,6 +205,8 @@ describe('alarms', () => {
   it('uses the Android clock picker on Android', async () => {
     const original = Platform.OS;
     Object.defineProperty(Platform, 'OS', { get: () => 'android', configurable: true });
+    const spy = jest.spyOn(TurboModuleRegistry, 'get').mockImplementation(((name: string) => (name === 'RNCDatePicker' ? {} : null)) as any);
+    jest.requireMock('@react-native-community/datetimepicker');
     try {
       (globalThis as any).__picker.next = new Date(2031, 0, 1, 5, 45);
       await renderRouter(routes, { initialUrl: '/alarm/new' });
@@ -213,6 +215,21 @@ describe('alarms', () => {
     } finally {
       Object.defineProperty(Platform, 'OS', { get: () => original, configurable: true });
       (globalThis as any).__picker.next = null;
+      spy.mockRestore();
+    }
+  });
+
+  it('does not crash on an Android build without the clock picker: shows plus/minus buttons', async () => {
+    const original = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { get: () => 'android', configurable: true });
+    const spy = jest.spyOn(TurboModuleRegistry, 'get').mockImplementation((() => null) as any);
+    try {
+      await renderRouter(routes, { initialUrl: '/alarm/new' });
+      await fireEvent.press(await screen.findByText('+5 min'));
+      expect(screen.getByLabelText('Time 7:05 AM')).toBeTruthy();
+    } finally {
+      Object.defineProperty(Platform, 'OS', { get: () => original, configurable: true });
+      spy.mockRestore();
     }
   });
 });

@@ -1,7 +1,6 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
 import { AlarmDraft, SNOOZE_OPTIONS, TEST_SECONDS, useAlarms } from '../../features/alarms/AlarmsProvider';
@@ -18,6 +17,7 @@ import {
   WEEKDAYS,
 } from '../../features/alarms/schedule';
 import { usePlaylists } from '../../features/playlists/PlaylistsProvider';
+import { getAndroidTimePicker } from '../../lib/timePicker';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function AlarmEditor() {
@@ -51,10 +51,12 @@ export default function AlarmEditor() {
   }, [isNew, firstPlaylist]);
   const { time, ampm } = formatTime(draft.hour, draft.minute);
 
+  const [openPicker] = useState(getAndroidTimePicker);
   const pickTime = () => {
+    if (!openPicker) return;
     const value = new Date();
     value.setHours(draft.hour, draft.minute, 0, 0);
-    DateTimePickerAndroid.open({
+    openPicker({
       value,
       mode: 'time',
       onChange: (event, date) => {
@@ -99,7 +101,7 @@ export default function AlarmEditor() {
       <Stack.Screen options={{ title: isNew ? 'New alarm' : 'Edit alarm' }} />
 
       <View style={styles.timeCard}>
-        {Platform.OS === 'android' ? (
+        {openPicker ? (
           <Pressable onPress={pickTime} accessibilityRole="button" accessibilityLabel={`Time ${time} ${ampm}. Change`}>
             <Text style={styles.time}>
               {time}
