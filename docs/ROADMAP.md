@@ -13,7 +13,7 @@ Then we move to the next feature.
 | 0 | Project setup: tabs, theme, fonts, tests, GitHub check | Done | No |
 | 1 | Record affirmations: record, play, rename, delete, saved on the phone | Done | No |
 | 2 | Playlists: group and reorder affirmations, delete several at once | Done | No |
-| 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | Testing on phone | Maybe (screen-off playback) |
+| 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | Done | Yes (screen-off playback) |
 | 4 | Wake-up alarms that play your playlist | | Yes |
 | 5 | Gratitude journal and mood check-in | | No |
 | 6 | Garden: plant, points, growth stages, shop | | No |
@@ -49,14 +49,14 @@ Then we move to the next feature.
 - [x] Playlists > Select: pick several, delete them together (recordings stay)
 - [x] Features 0 and 1 still pass
 
-### Feature 3
-- [ ] Open a playlist, tap Start loop session, pick a length and a pause, tap Start
-- [ ] Affirmations play in order, with the chosen pause between them, and start over at the end
-- [ ] The screen shows what is playing and the time left
-- [ ] Pause and resume: the time left stops while paused
-- [ ] Lock the screen: playback keeps going (watch for the media notification)
-- [ ] Leave the session screen: the "now playing" bar takes you back
-- [ ] When time is up, the affirmation playing finishes its last word, then "Session complete" shows (never more than 2 minutes over)
-- [ ] 1 and 2 minute lengths are offered; the dev-only "Skip to last 15s" button jumps ahead
-- [ ] Stop ends it early
-- [ ] Features 0 to 2 still pass
+### Feature 3 (passed on Android, Dec 28)
+- [x] Open a playlist, tap Start loop session, pick a length and a pause, tap Start
+- [x] Affirmations play in order, with the chosen pause between them, and start over at the end
+- [x] The screen shows what is playing and the time left
+- [x] Pause and resume: the time left stops while paused
+- [x] Lock the screen: playback keeps going (watch for the media notification)
+- [x] Leave the session screen: the "now playing" bar takes you back
+- [x] When time is up, the affirmation playing finishes its last word, then "Session complete" shows (never more than 2 minutes over)
+- [x] 1 and 2 minute lengths are offered; the dev-only "Skip to last 15s" button jumps ahead
+- [x] Stop ends it early
+- [x] Features 0 to 2 still pass
