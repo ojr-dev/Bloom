@@ -34,3 +34,11 @@ export function blendColors(hexes: string[]): string {
   const labs = hexes.map(hexToLab);
   return labToHex([0, 1, 2].map((i) => labs.reduce((sum, lab) => sum + lab[i], 0) / labs.length));
 }
+
+/** The color part of the way from one to another. t runs from 0 to 1. */
+export function mixColors(from: string, to: string, t: number): string {
+  if (from === to || t <= 0) return from;
+  if (t >= 1) return to;
+  const [a, b] = [hexToLab(from), hexToLab(to)];
+  return labToHex(a.map((v, i) => v + (b[i] - v) * t));
+}

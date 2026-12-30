@@ -11,7 +11,7 @@ import { addDays, clockTime, dayKey, dayLabel } from '../src/features/journal/da
 import { blendColors } from '../src/features/journal/blend';
 import { DEFAULT_EMOTIONS } from '../src/features/journal/EmotionsProvider';
 import { JournalEntry } from '../src/features/journal/JournalProvider';
-import { emotionPalette, moodColors } from '../src/theme';
+import { colors, emotionPalette, moodColors } from '../src/theme';
 
 // Feature 5: gratitude journal and mood colors.
 const fs = () => (globalThis as any).__fs;
@@ -115,6 +115,30 @@ describe('moods', () => {
     expect(screen.getByTestId(`blend-${old}`)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Previous day'));
     expect(screen.getAllByTestId('day-color').map(bg)).toEqual([colorOf('calm')]);
+  });
+
+  it('shows the same days as a paint stroke, oldest to newest, and remembers the choice', async () => {
+    fs().files.set(
+      'file:///doc/journal.json',
+      JSON.stringify({ [yesterday]: entry(yesterday), [addDays(today, -6)]: entry(addDays(today, -6), { checkIns: [{ id: 'a', emotionId: 'sad', at: null }, { id: 'b', emotionId: 'happy', at: null }] }) }),
+    );
+    const view = await renderRouter(routes, { initialUrl: '/journal' });
+    await fireEvent.press(await screen.findByLabelText('Show as a paint stroke'));
+    const paint = screen.getAllByTestId('paint').map(bg);
+    const first = paint.indexOf(blendColors([colorOf('sad'), colorOf('happy')]));
+    const later = paint.indexOf(colorOf('calm'));
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(later).toBeGreaterThan(first);
+    // nothing logged today: the stroke fades out, but the brush still holds the newest color
+    expect(paint).toContain(colors.line);
+    expect(bg(screen.getByTestId('brush-tip'))).toBe(colorOf('calm'));
+
+    await fireEvent.press(screen.getByLabelText('Yesterday: Calm'));
+    expect(screen.getAllByTestId('day-color').map(bg)).toEqual([colorOf('calm')]);
+
+    await act(async () => view.unmount());
+    await renderRouter(routes, { initialUrl: '/journal' });
+    expect(await screen.findByLabelText('Show as bars')).toBeTruthy();
   });
 
   it('a missed day can be filled in later, without a made-up time', async () => {

@@ -118,6 +118,8 @@ Bloom is active practice in your own voice, not passive listening. The evidence 
 - [ ] Tap a logged mood to remove it: the blend changes
 - [ ] Tap another day on the graph to see its colors, then "Open this day" to fill it in or edit it
 - [ ] Switch between Week and Month, and use the arrows to look back
+- [ ] Tap the brush button beside Week and Month: the graph becomes a paint stroke, oldest day on the left, newest at the brush
+- [ ] Tap along the stroke to pick a day. Close the app and reopen: it still shows the stroke
 - [ ] Edit: change an emotion's color and level, add a new emotion, delete one. Past days keep deleted emotions
 - [ ] Write three good things and a note, then save while the keyboard is open
 - [ ] Close the app fully and reopen: moods, colors and writing are still there

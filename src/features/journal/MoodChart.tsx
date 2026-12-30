@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Segmented } from '../../components/Segmented';
+import { readJson, writeJson } from '../../lib/jsonFile';
 import { colors, fonts, radius, space } from '../../theme';
 import { blendColors } from './blend';
+import { BrushStroke } from './BrushStroke';
 import { addDays, dayLabel, shortDate, weekdayLetter } from './dates';
 import { DayColors } from './DayColors';
 import { useEmotions } from './EmotionsProvider';
@@ -13,10 +15,12 @@ import { useJournal } from './JournalProvider';
 const HEIGHT = 120;
 const DAYS = { week: 7, month: 30 };
 type Range = keyof typeof DAYS;
+type Look = 'bars' | 'stroke';
+const FILE = 'mood-chart.json';
 
 /**
- * Moods over time. Each bar is one day: its color is that day's moods blended together,
- * and its height is their average level. Picking a day shows its colors separately.
+ * Moods over time. Each day's color is its moods blended together. As bars, the height is
+ * their average level. As a paint stroke, the days run into each other. Picking a day shows its colors separately.
  */
 export function MoodChart({ today, onOpenDay }: { today: string; onOpenDay: (date: string) => void }) {
   const { entries } = useJournal();
@@ -25,9 +29,28 @@ export function MoodChart({ today, onOpenDay }: { today: string; onOpenDay: (dat
   const [end, setEnd] = useState(today);
   const [selected, setSelected] = useState(today);
 
+  const [look, setLook] = useState<Look>('bars');
+  useEffect(() => {
+    readJson<{ look?: Look }>(FILE, {}).then((s) => s.look === 'stroke' && setLook('stroke'));
+  }, []);
+  const switchLook = () => {
+    const next: Look = look === 'bars' ? 'stroke' : 'bars';
+    setLook(next);
+    writeJson(FILE, { look: next }).catch(() => {});
+  };
+
   const count = DAYS[range];
   const days = Array.from({ length: count }, (_, i) => addDays(end, i - count + 1));
   const isLatest = end === today;
+  const chartDays = days.map((date) => {
+    const moods = (entries[date]?.checkIns ?? []).map((c) => find(c.emotionId));
+    return {
+      date,
+      label: `${dayLabel(date, today)}: ${moods.map((m) => m.label).join(', ') || 'no moods'}`,
+      color: moods.length ? blendColors(moods.map((m) => m.color)) : null,
+      level: moods.reduce((sum, m) => sum + m.level, 0) / (moods.length || 1),
+    };
+  });
 
   const show = (nextEnd: string, nextRange: Range = range) => {
     const capped = nextEnd > today ? today : nextEnd;
@@ -48,14 +71,26 @@ export function MoodChart({ today, onOpenDay }: { today: string; onOpenDay: (dat
 
   return (
     <View style={styles.card}>
-      <Segmented<Range>
-        options={[
-          { value: 'week', label: 'Week' },
-          { value: 'month', label: 'Month' },
-        ]}
-        value={range}
-        onChange={(r) => show(end, r)}
-      />
+      <View style={styles.top}>
+        <View style={{ flex: 1 }}>
+          <Segmented<Range>
+            options={[
+              { value: 'week', label: 'Week' },
+              { value: 'month', label: 'Month' },
+            ]}
+            value={range}
+            onChange={(r) => show(end, r)}
+          />
+        </View>
+        <Pressable
+          onPress={switchLook}
+          accessibilityRole="button"
+          accessibilityLabel={look === 'bars' ? 'Show as a paint stroke' : 'Show as bars'}
+          style={styles.look}
+        >
+          <Ionicons name={look === 'bars' ? 'brush-outline' : 'bar-chart-outline'} size={22} color={colors.accent} />
+        </Pressable>
+      </View>
       <View style={styles.nav}>
         <Arrow back label={`Earlier ${range}`} onPress={() => show(addDays(end, -count))} />
         <Text style={styles.navText}>
@@ -64,39 +99,36 @@ export function MoodChart({ today, onOpenDay }: { today: string; onOpenDay: (dat
         <Arrow label={`Later ${range}`} disabled={isLatest} onPress={() => show(addDays(end, count))} />
       </View>
 
-      <View style={[styles.chart, { gap: range === 'week' ? space.sm : 2 }]}>
-        {days.map((d) => {
-          const moods = (entries[d]?.checkIns ?? []).map((c) => find(c.emotionId));
-          const level = moods.reduce((sum, m) => sum + m.level, 0) / (moods.length || 1);
-          return (
+      {look === 'stroke' ? (
+        <BrushStroke days={chartDays} selected={selected} onSelect={setSelected} showLetters={range === 'week'} />
+      ) : (
+        <View style={[styles.chart, { gap: range === 'week' ? space.sm : 2 }]}>
+          {chartDays.map((d) => (
             <Pressable
-              key={d}
-              onPress={() => setSelected(d)}
+              key={d.date}
+              onPress={() => setSelected(d.date)}
               accessibilityRole="button"
-              accessibilityState={{ selected: d === selected }}
-              accessibilityLabel={`${dayLabel(d, today)}: ${moods.map((m) => m.label).join(', ') || 'no moods'}`}
+              accessibilityState={{ selected: d.date === selected }}
+              accessibilityLabel={d.label}
               style={styles.day}
             >
-              <View style={[styles.track, d === selected && styles.trackOn]}>
-                {moods.length ? (
+              <View style={[styles.track, d.date === selected && styles.trackOn]}>
+                {d.color ? (
                   <View
-                    testID={`blend-${d}`}
-                    style={[
-                      styles.bar,
-                      { height: `${level * 20}%`, backgroundColor: blendColors(moods.map((m) => m.color)) },
-                    ]}
+                    testID={`blend-${d.date}`}
+                    style={[styles.bar, { height: `${d.level * 20}%`, backgroundColor: d.color }]}
                   />
                 ) : (
                   <View style={styles.none} />
                 )}
               </View>
               {range === 'week' && (
-                <Text style={[styles.dayText, d === selected && styles.dayTextOn]}>{weekdayLetter(d)}</Text>
+                <Text style={[styles.dayText, d.date === selected && styles.dayTextOn]}>{weekdayLetter(d.date)}</Text>
               )}
             </Pressable>
-          );
-        })}
-      </View>
+          ))}
+        </View>
+      )}
 
       <View style={styles.nav}>
         <Arrow back label="Previous day" onPress={() => step(-1)} />
@@ -139,6 +171,8 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.sm,
   },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  look: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   navText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
