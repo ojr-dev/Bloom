@@ -21,5 +21,12 @@ export const fonts = {
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { sm: 12, md: 16, lg: 24, pill: 999 };
 
-/** Mood check-in scale, low to great: cool and muted up to warm and bright. */
+/** Colors a person can give an emotion. Spread around the wheel so blends stay readable. */
+export const emotionPalette = [
+  '#F2C14E', '#EE9B5F', '#DE6B5B', '#C9617F', '#F4AFC0', '#B07CC6',
+  '#7C7FC9', '#5F9BD1', '#6CC0C4', '#7AAE7C', '#B5C96A', '#A98467',
+  '#8A93A6', '#4F5D75',
+];
+
+/** Colors of the first version's fixed Low to Great scale, kept so old entries look the same. */
 export const moodColors = ['#9AA5B8', '#B8A9C9', '#E8C9A0', '#F4AFC0', '#C9617F'];

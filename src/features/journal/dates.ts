@@ -28,3 +28,13 @@ export function dayLabel(key: string, today: string = dayKey()): string {
 }
 
 export const weekdayLetter = (key: string) => WEEKDAY[fromKey(key).getDay()][0];
+
+/** "Dec 28" */
+export const shortDate = (key: string) => `${MONTH[fromKey(key).getMonth()]} ${fromKey(key).getDate()}`;
+
+/** "9:05 AM" from a timestamp, local time. */
+export function clockTime(at: number): string {
+  const d = new Date(at);
+  const h = d.getHours();
+  return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}

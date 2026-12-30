@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { AffirmationsProvider } from './affirmations/AffirmationsProvider';
 import { AlarmsProvider } from './alarms/AlarmsProvider';
 import { JournalProvider } from './journal/JournalProvider';
+import { EmotionsProvider } from './journal/EmotionsProvider';
 import { PlaylistsProvider } from './playlists/PlaylistsProvider';
 import { SessionProvider } from './session/SessionProvider';
 
@@ -11,9 +12,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <AffirmationsProvider>
       <PlaylistsProvider>
         <AlarmsProvider>
-          <JournalProvider>
-            <SessionProvider>{children}</SessionProvider>
-          </JournalProvider>
+          <EmotionsProvider>
+            <JournalProvider>
+              <SessionProvider>{children}</SessionProvider>
+            </JournalProvider>
+          </EmotionsProvider>
         </AlarmsProvider>
       </PlaylistsProvider>
     </AffirmationsProvider>

@@ -15,11 +15,46 @@ Then we move to the next feature.
 | 2 | Playlists: group and reorder affirmations, delete several at once | Done | No |
 | 3 | Loop sessions: play a playlist for a set time, keeps going with the screen locked | Done | Yes (screen-off playback) |
 | 4 | Wake-up alarms that play your playlist | Done | Yes (own alarm module in `modules/bloom-alarm`) |
-| 5 | Gratitude journal and mood check-in | Built, testing on the phone | No |
-| 6 | Garden: plant, points, growth stages, shop | | No |
-| 7 | Home screen widget | | Yes |
-| 8 | Onboarding and polish | | No |
-| Later | Voice cloning, daily horoscope affirmation, healthy places nearby | | |
+| 5 | Journal and mood colors: several moods a day, own emotions and colors, graph over time | Built, testing on the phone | No |
+| 6 | Speak-along mode for loop sessions | | No |
+| 7 | Writing better affirmations: values step, believability check, first-recording reassurance | | No |
+| 8 | Garden: plant, points, growth stages, shop | | No |
+| 9 | Rehearsal session, about 5 minutes, ending in a recorded "If X happens, I will Y" | | No |
+| 10 | Proof library: journal entries saved as "a time I did this", recorded and linked to an affirmation | | No |
+| 11 | 9-week path with weekly themes, tied to the wake-up alarm | | No |
+| 12 | Home screen widget | | Yes |
+| 13 | Onboarding and polish | | No |
+| Later | Sleep wind-down, second version of a line using your own name, daily horoscope affirmation, healthy places nearby, voice cloning (last) | | |
+
+## Changes based on research (Dec 30)
+
+Bloom is active practice in your own voice, not passive listening. The evidence is modest, so these are features to test, not proven effects.
+
+**Speak-along (6).** In the pause after each affirmation, show its text and "Now say it". The pause is at least as long as the recording. Toggle: Listen / Speak along. Never record during this mode.
+
+**Writing better affirmations (7).**
+- Before the first recording: pick a value, answer "Why does this matter to me?", then write the affirmation. Can be skipped.
+- After writing a line: "How believable is this?", 1 to 10. At 5 or below, suggest "I'm learning to..." or "I'm someone who practices...". Never block saving.
+- First recording: "Recorded voices sound strange to almost everyone." Easy to re-record.
+- Weekly: "How true does this line feel now?" for each active affirmation.
+
+**Rehearsal (9).** Relax, picture a specific situation, see yourself handle it, name the obstacle, record the plan.
+
+**Proof library (10).** A proof recording can play right after the affirmation it is linked to.
+
+**Rules for every feature**
+- No streaks. Omar decided this on Dec 30; the mood graph replaced the one in the journal.
+- Longer loops never earn more garden points.
+- Sleep mode is a wind-down that fades out and stops. No overnight looping.
+- After several low mood check-ins, offer gentler lines and support resources. (Not built yet.)
+- Measure on the device only: days practiced per week, and speak-along versus listen-only sessions.
+- Don't say: reprogram your subconscious, rewire your brain, 21 days, clinically proven, or treats anxiety or depression.
+- Do say: practice kinder self-talk in your own voice.
+
+**Data to add**
+- affirmations: text, value, believability (1 to 10), updatedAt
+- evidence: id, affirmationId, journalEntryId, audioPath, createdAt
+- plans: id, affirmationId, obstacle, response, audioPath
 
 ## Phone checklists
 
@@ -77,12 +112,14 @@ Then we move to the next feature.
 - [x] Features 0 to 3 still pass
 
 ### Feature 5 (no new build needed)
-- [ ] Journal tab: pick a mood, write up to three good things and an optional note, tap Save entry
-- [ ] The button changes to "Saved", today's dot in the week strip takes the mood color, and "1-day streak" shows
-- [ ] Close the app fully and reopen: today's entry is still filled in
-- [ ] Tap the chosen mood again to clear it
-- [ ] Tap yesterday in the week strip, fill it in, save: the streak becomes 2 days
-- [ ] Earlier entries are listed under "Earlier"; open one, change it, save
-- [ ] Delete an earlier entry
-- [ ] The keyboard doesn't hide the box you're typing in, and Save works while the keyboard is open
+- [ ] Journal tab: entries written before this update are still there, with their old mood color
+- [ ] Tap an emotion: it is logged right away with the time. Tap two more: all are listed
+- [ ] The graph's bar for today is the blend of those colors; below it, each color shows separately
+- [ ] Tap a logged mood to remove it: the blend changes
+- [ ] Tap another day on the graph to see its colors, then "Open this day" to fill it in or edit it
+- [ ] Switch between Week and Month, and use the arrows to look back
+- [ ] Edit: change an emotion's color and level, add a new emotion, delete one. Past days keep deleted emotions
+- [ ] Write three good things and a note, then save while the keyboard is open
+- [ ] Close the app fully and reopen: moods, colors and writing are still there
+- [ ] No streak shows anywhere
 - [ ] Features 0 to 4 still pass

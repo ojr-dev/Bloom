@@ -1,17 +1,25 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../../components/Button';
-import { colors, fonts, moodColors, radius, space } from '../../theme';
-import { EntryDraft, Mood, MOODS, useJournal } from './JournalProvider';
+import { colors, fonts, radius, space } from '../../theme';
+import { EntryDraft, useJournal } from './JournalProvider';
 
 const PROMPTS = ['Something good today…', 'Another good thing…', 'One more…'];
 
-/** Mood check-in plus three good things for one day. Mount it with key={date} so it resets per day. */
-export function EntryEditor({ date, onSaved }: { date: string; onSaved?: () => void }) {
+/** Three good things and a note for one day. Mount it with key={date} so it resets per day. */
+export function EntryEditor({
+  date,
+  onSaved,
+  onDirtyChange,
+}: {
+  date: string;
+  onSaved?: () => void;
+  /** Tells the screen whether there is text here that isn't saved yet. */
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const { entries, save } = useJournal();
   const saved = entries[date];
   const initial: EntryDraft = {
-    mood: saved?.mood ?? null,
     gratitude: [0, 1, 2].map((i) => saved?.gratitude[i] ?? ''),
     note: saved?.note ?? '',
   };
@@ -21,45 +29,19 @@ export function EntryEditor({ date, onSaved }: { date: string; onSaved?: () => v
   const change = (patch: Partial<EntryDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setJustSaved(false);
+    onDirtyChange?.(true);
   };
   const setLine = (i: number, text: string) => change({ gratitude: draft.gratitude.map((g, j) => (j === i ? text : g)) });
 
   const onSave = async () => {
     await save(date, draft);
     setJustSaved(true);
+    onDirtyChange?.(false);
     onSaved?.();
   };
 
   return (
     <View style={{ gap: space.lg }}>
-      <View style={{ gap: space.sm }}>
-        <Text style={styles.label}>How are you feeling?</Text>
-        <View style={styles.moodRow} accessibilityRole="radiogroup" accessibilityLabel="Mood">
-          {MOODS.map((m) => {
-            const on = draft.mood === m.value;
-            return (
-              <Pressable
-                key={m.value}
-                onPress={() => change({ mood: on ? null : (m.value as Mood) })}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on, checked: on }}
-                accessibilityLabel={`Mood: ${m.label}`}
-                style={styles.mood}
-              >
-                <View
-                  style={[
-                    styles.moodDot,
-                    { backgroundColor: moodColors[m.value - 1] },
-                    on ? styles.moodDotOn : draft.mood !== null && styles.moodDotDim,
-                  ]}
-                />
-                <Text style={[styles.moodText, on && styles.moodTextOn]}>{m.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
       <View style={{ gap: space.sm }}>
         <Text style={styles.label}>Three good things</Text>
         {PROMPTS.map((placeholder, i) => (
@@ -93,7 +75,7 @@ export function EntryEditor({ date, onSaved }: { date: string; onSaved?: () => v
       </View>
 
       <Button
-        label={justSaved ? 'Saved' : saved ? 'Save changes' : 'Save entry'}
+        label={justSaved ? 'Saved' : saved && (saved.gratitude.length > 0 || saved.note) ? 'Save changes' : 'Save entry'}
         icon={justSaved ? 'checkmark-circle' : 'checkmark'}
         kind="primary"
         onPress={onSave}
@@ -105,13 +87,6 @@ export function EntryEditor({ date, onSaved }: { date: string; onSaved?: () => v
 
 const styles = StyleSheet.create({
   label: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  moodRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  mood: { alignItems: 'center', gap: space.xs, minWidth: 56, paddingVertical: space.xs },
-  moodDot: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: 'transparent' },
-  moodDotOn: { borderColor: colors.ink, transform: [{ scale: 1.1 }] },
-  moodDotDim: { opacity: 0.45 },
-  moodText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  moodTextOn: { fontFamily: fonts.bodyBold, color: colors.ink },
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   num: { fontFamily: fonts.heading, fontSize: 18, color: colors.petalDeep, width: 18, textAlign: 'center' },
   input: {

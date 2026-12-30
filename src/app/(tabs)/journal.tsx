@@ -1,58 +1,38 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
-import { addDays, dayKey, dayLabel, weekdayLetter } from '../../features/journal/dates';
+import { blendColors } from '../../features/journal/blend';
+import { dayLabel } from '../../features/journal/dates';
+import { useEmotions } from '../../features/journal/EmotionsProvider';
 import { EntryEditor } from '../../features/journal/EntryEditor';
-import { isFilled, MOODS, streak, useJournal } from '../../features/journal/JournalProvider';
-import { colors, fonts, moodColors, radius, space } from '../../theme';
+import { useJournal } from '../../features/journal/JournalProvider';
+import { MoodChart } from '../../features/journal/MoodChart';
+import { MoodCheckIn } from '../../features/journal/MoodCheckIn';
+import { useToday } from '../../features/journal/useToday';
+import { colors, fonts, radius, space } from '../../theme';
 
 export default function JournalScreen() {
-  const { entries, list, loaded } = useJournal();
-  const today = dayKey();
-  const week = [6, 5, 4, 3, 2, 1, 0].map((n) => addDays(today, -n));
-  const days = streak(entries, today);
+  const { list, loaded } = useJournal();
+  const { find } = useEmotions();
+  const today = useToday();
+  // Past midnight, moods go to the new day, but unsaved writing stays with the day it was started on.
+  const [writingDay, setWritingDay] = useState(today);
+  const [dirty, setDirty] = useState(false);
+  if (writingDay !== today && !dirty) setWritingDay(today);
   const past = list.filter((e) => e.date !== today);
 
   const open = (date: string) => router.push({ pathname: '/journal/[date]', params: { date } });
 
   return (
-    <Screen title="Journal" subtitle="Three good things, every evening">
-      <View style={styles.card}>
-        <View style={styles.weekRow}>
-          {week.map((d) => {
-            const e = entries[d];
-            const mood = e?.mood;
-            const filled = !!e && isFilled(e);
-            const label = `${dayLabel(d, today)}: ${mood ? MOODS[mood - 1].label : filled ? 'written' : 'no entry'}`;
-            return (
-              <Pressable
-                key={d}
-                onPress={() => (d === today ? undefined : open(d))}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                style={styles.day}
-              >
-                <View
-                  style={[
-                    styles.dayDot,
-                    mood ? { backgroundColor: moodColors[mood - 1] } : filled ? styles.dayDotWritten : null,
-                    d === today && styles.dayDotToday,
-                  ]}
-                />
-                <Text style={[styles.dayText, d === today && styles.dayTextToday]}>{weekdayLetter(d)}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Text style={styles.streak}>
-          {days === 0 ? 'Write today to start a streak' : `${days}-day streak`}
-        </Text>
-      </View>
+    <Screen title="Journal" subtitle="Your moods and three good things">
+      {loaded && <MoodCheckIn date={today} />}
+      {loaded && <MoodChart key={today} today={today} onOpenDay={open} />}
 
       <Text style={styles.section} accessibilityRole="header">
-        Today
+        {dayLabel(writingDay, today)}
       </Text>
-      {loaded && <EntryEditor key={today} date={today} />}
+      {loaded && <EntryEditor key={writingDay} date={writingDay} onDirtyChange={setDirty} />}
 
       {past.length > 0 && (
         <Text style={styles.section} accessibilityRole="header">
@@ -68,9 +48,18 @@ export default function JournalScreen() {
           accessibilityLabel={`Open ${dayLabel(e.date, today)}`}
         >
           <View style={styles.entryHead}>
-            {e.mood ? <View style={[styles.smallDot, { backgroundColor: moodColors[e.mood - 1] }]} /> : null}
+            {e.checkIns.length ? (
+              <View
+                style={[
+                  styles.smallDot,
+                  { backgroundColor: blendColors(e.checkIns.map((c) => find(c.emotionId).color)) },
+                ]}
+              />
+            ) : null}
             <Text style={styles.entryDate}>{dayLabel(e.date, today)}</Text>
-            {e.mood ? <Text style={styles.entryMood}>{MOODS[e.mood - 1].label}</Text> : null}
+            <Text style={styles.entryMood} numberOfLines={1}>
+              {[...new Set(e.checkIns.map((c) => find(c.emotionId).label))].join(', ')}
+            </Text>
           </View>
           {e.gratitude.map((g, i) => (
             <Text key={i} style={styles.entryLine} numberOfLines={1}>
@@ -89,22 +78,6 @@ export default function JournalScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.card,
-    borderColor: colors.line,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.sm,
-  },
-  weekRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { alignItems: 'center', gap: space.xs, minWidth: 40, minHeight: 44 },
-  dayDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.line },
-  dayDotWritten: { backgroundColor: colors.petal },
-  dayDotToday: { borderWidth: 2, borderColor: colors.ink },
-  dayText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  dayTextToday: { fontFamily: fonts.bodyBold, color: colors.ink },
-  streak: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.accent, textAlign: 'center' },
   section: { fontFamily: fonts.heading, fontSize: 20, color: colors.ink, marginTop: space.sm },
   entry: {
     backgroundColor: colors.card,
@@ -116,8 +89,8 @@ const styles = StyleSheet.create({
   },
   entryHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: 2 },
   smallDot: { width: 14, height: 14, borderRadius: 7 },
-  entryDate: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink, flex: 1 },
-  entryMood: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+  entryDate: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  entryMood: { flex: 1, textAlign: 'right', fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   entryLine: { fontFamily: fonts.body, fontSize: 15, color: colors.ink },
   entryNote: { fontFamily: fonts.body, fontSize: 14, color: colors.muted, fontStyle: 'italic' },
 });
