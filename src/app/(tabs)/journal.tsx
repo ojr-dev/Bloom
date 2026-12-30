@@ -27,12 +27,12 @@ export default function JournalScreen() {
   return (
     <Screen title="Journal" subtitle="Your moods and three good things">
       {loaded && <MoodCheckIn date={today} />}
-      {loaded && <MoodChart key={today} today={today} onOpenDay={open} />}
+      {loaded && <MoodChart key={`chart-${today}`} today={today} onOpenDay={open} />}
 
       <Text style={styles.section} accessibilityRole="header">
         {dayLabel(writingDay, today)}
       </Text>
-      {loaded && <EntryEditor key={writingDay} date={writingDay} onDirtyChange={setDirty} />}
+      {loaded && <EntryEditor key={`writing-${writingDay}`} date={writingDay} onDirtyChange={setDirty} />}
 
       {past.length > 0 && (
         <Text style={styles.section} accessibilityRole="header">

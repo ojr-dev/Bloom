@@ -189,6 +189,18 @@ describe('emotions and colors', () => {
 });
 
 describe('journal', () => {
+  it('opens and logs a mood without React reporting any errors', async () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await renderRouter(routes, { initialUrl: '/journal' });
+      await fireEvent.press(await screen.findByLabelText('Log Happy'));
+      await waitFor(() => expect(saved()[today].checkIns).toHaveLength(1));
+      expect(errors.mock.calls).toEqual([]);
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
   it('writes three good things and a note, and keeps the moods', async () => {
     await renderRouter(routes, { initialUrl: '/journal' });
     await fireEvent.press(await screen.findByLabelText('Log Happy'));
