@@ -28,6 +28,7 @@ export default function RootLayout() {
         <Stack.Screen name="playlist/[id]" options={{ title: 'Playlist' }} />
         <Stack.Screen name="session" options={{ title: 'Loop session' }} />
         <Stack.Screen name="alarm/[id]" options={{ title: 'Alarm' }} />
+        <Stack.Screen name="journal/[date]" options={{ title: 'Journal' }} />
       </Stack>
     </AppProviders>
   );

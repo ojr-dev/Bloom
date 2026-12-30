@@ -20,3 +20,6 @@ export const fonts = {
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { sm: 12, md: 16, lg: 24, pill: 999 };
+
+/** Mood check-in scale, low to great: cool and muted up to warm and bright. */
+export const moodColors = ['#9AA5B8', '#B8A9C9', '#E8C9A0', '#F4AFC0', '#C9617F'];
