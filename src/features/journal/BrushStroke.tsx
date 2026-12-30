@@ -6,21 +6,24 @@ import { weekdayLetter } from './dates';
 
 // The picture is a stencil (made by scripts/make-brush-stencil.py): the stroke and the brush tip are
 // see-through, so the colors behind it look like paint. These match the script's sizes.
-const PICTURE = { width: 1320, height: 480 };
+const PICTURE = { width: 1320, height: 520 };
 const STROKE = { start: 20, end: 1070 };
 const SLICES = 210;
+// The last few slices lie under the bristles, so they ease into the color on the brush.
+const UNDER_BRUSH = 12;
 
 export type ChartDay = { date: string; label: string; color: string | null };
 
 /** Colors along the stroke: each day's own color in the middle of its stretch, easing into the next. */
-function paint(days: ChartDay[]): string[] {
+function paint(days: ChartDay[], wet: string): string[] {
   const at = (i: number) => days[Math.min(days.length - 1, Math.max(0, i))].color ?? colors.line;
   const perDay = SLICES / days.length;
   return Array.from({ length: SLICES }, (_, i) => {
     const pos = (i - Math.floor(perDay / 2)) / perDay;
     const day = Math.floor(pos);
     const t = pos - day;
-    return mixColors(at(day), at(day + 1), t * t * (3 - 2 * t));
+    const color = mixColors(at(day), at(day + 1), t * t * (3 - 2 * t));
+    return mixColors(color, wet, (i - (SLICES - 1 - UNDER_BRUSH)) / UNDER_BRUSH);
   });
 }
 
@@ -31,9 +34,9 @@ export function BrushStroke(p: {
   onSelect: (date: string) => void;
   showLetters: boolean;
 }) {
-  const slices = useMemo(() => paint(p.days), [p.days]);
   // The brush holds the latest color, even when the newest days have no moods.
   const wet = [...p.days].reverse().find((d) => d.color)?.color ?? colors.line;
+  const slices = useMemo(() => paint(p.days, wet), [p.days, wet]);
 
   return (
     <View>
